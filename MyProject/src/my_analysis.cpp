@@ -19,14 +19,6 @@ using namespace SVF;
 using namespace llvm;
 using namespace std;
 
-// 辅助函数：将 LLVM Value 转为字符串
-std::string getValStr(const llvm::Value* val) {
-    if (!val) return "null";
-    std::string str;
-    llvm::raw_string_ostream stream(str);
-    val->print(stream);
-    return stream.str();
-}
 
 // 辅助函数：打印 SVFG 图
 void printVFG(SVFG* svfg) {
@@ -47,26 +39,106 @@ void printICFG(SVFIR* svfir) {
     icfg->dump(outputDir + "/icfg");
 }
 
-// 辅助函数：解析一个位置的中间变量 SVFVar，根据scfg 解析为字符串
-std::vector<std::string> getSVFVarAsStr(SVFG svfg, const SVFVar* var) {
-    std::vector<std::string> valueStr;
-    // 要知道这是个什么类型 的 节点
-    
-    for (SVFStmt* inEdge : var->getInEdges()) {
-        return 
-    }
-}
-
 
 // 辅助函数：将 LLVM Value 转为字符串
 // 参数 printType = false 表示只打印 "%flag" 而不是 "i32 %flag"
-std::string getValStr(llvm::Value* val) {
+std::string getValStr(const llvm::Value* val) {
     if (!val) return "null";
     std::string str;
     llvm::raw_string_ostream stream(str);
     val->printAsOperand(stream, false); 
     return stream.str();
 }
+
+
+// 辅助函数：解析一个位置的中间变量 SVFVar，根据scfg 解析为字符串
+std::string getSVFVarAsStr(SVFG* svfg, const SVFVar* var) {
+    std::string valueStr;
+    SVFUtil::outs() << "Analyzing incoming edge for variable: " << var->toString() << "\n";
+    // 如果变量为空，直接返回 "null"
+    if (!var) {
+        SVFUtil::outs() << "Variable is null.\n";
+        return "null";
+    }
+    // 如果是常量，直接返回常量值
+    if (var->isConstDataOrAggDataButNotNullPtr()) {
+        if (const SVF::ConstFPValVar* constFP = dyn_cast<SVF::ConstFPValVar>(var)) {
+            SVFUtil::outs() << "Variable is a constant FP: " << constFP->getFPValue() << "\n";
+            return std::to_string(constFP->getFPValue());
+        } else if (const ConstIntValVar* constInt = dyn_cast<ConstIntValVar>(var)) {
+            SVFUtil::outs() << "Variable is a constant Int: " << constInt->getSExtValue() << "\n";
+            SVFUtil::outs() << "返回 " << constInt->getSExtValue() << "\n";
+            return std::to_string(constInt->getSExtValue());
+        }
+        
+    }
+    
+    // 遍历它的入边
+    for (auto it = var->InEdgeBegin(); it != var->InEdgeEnd(); ++it) {
+       
+        SVFStmt* edge = *it; // 获取边
+        // 检测边的类型
+        // 如果是 AddrStmt p = &q; 顶级变量 
+        if (AddrStmt* addrStmt = dyn_cast<AddrStmt>(edge)) {
+            SVFVar* baseVar = addrStmt->getRHSVar();
+            valueStr.append("( %" + baseVar->getName() + " )");
+            SVFUtil::outs() << "Found top-level variable: " << valueStr << "\n";
+            return valueStr;
+        }
+        // 如果是 AssignStmt p = q; 赋值语句
+        else if (AssignStmt* assign = dyn_cast<AssignStmt>(edge)){
+            SVFVar* rhsVar = assign->getRHSVar();
+            SVFVar* lhsVar = assign->getLHSVar();
+            valueStr.append( "( " + rhsVar->getName() + " = " + getSVFVarAsStr(svfg, rhsVar) + " )");
+            SVFUtil::outs() << "Found assignment statement: " << assign->toString() << "\n";
+            return valueStr;
+        }
+        // 如果是BinaryOPStmt a = b + c;
+        else if (BinaryOPStmt* multiOpnd = dyn_cast<BinaryOPStmt>(edge)){
+            std::string opStr;
+            switch (multiOpnd->getOpcode()) {
+                case BinaryOPStmt::Add: opStr = "+"; break;
+                case BinaryOPStmt::FAdd: opStr = "+"; break;
+                case BinaryOPStmt::Sub: opStr = "-"; break;
+                case BinaryOPStmt::FSub: opStr = "-"; break;
+                case BinaryOPStmt::Mul: opStr = "*"; break;
+                case BinaryOPStmt::FMul: opStr = "*"; break;
+                case BinaryOPStmt::UDiv: opStr = "/"; break;
+                case BinaryOPStmt::FDiv: opStr = "/"; break;
+                case BinaryOPStmt::SDiv: opStr = "/"; break;
+                case BinaryOPStmt::FRem: opStr = "%"; break;
+                case BinaryOPStmt::URem: opStr = "%"; break;
+                case BinaryOPStmt::SRem: opStr = "%"; break;
+                case BinaryOPStmt::And: opStr = "&"; break;
+                case BinaryOPStmt::Or: opStr = "|"; break;
+                case BinaryOPStmt::Xor: opStr = "^"; break;
+                case BinaryOPStmt::Shl: opStr = "<<"; break;
+                case BinaryOPStmt::LShr: opStr = ">>"; break;
+                case BinaryOPStmt::AShr: opStr = ">>"; break;
+                default: opStr = "unknown_op"; break;
+            }
+            valueStr.append("( " + getSVFVarAsStr(svfg, multiOpnd->getOpVar(0)) + " " + opStr + " " +
+                            getSVFVarAsStr(svfg, multiOpnd->getOpVar(1)) + " )");
+            SVFUtil::outs() << "Found binary operation statement: " << multiOpnd->toString() << "\n";
+            return valueStr;
+        }
+        // 如果是 UnaryOPStmt a = ~b;
+        else if (UnaryOPStmt* unaryOp = dyn_cast<UnaryOPStmt>(edge)){
+            // 假设只有取反操作
+            valueStr.append("( ~" + getSVFVarAsStr(svfg, unaryOp->getOpVar()) + " )");
+            SVFUtil::outs() << "Found unary operation statement: " << unaryOp->toString() << "\n";
+            return valueStr;
+        }
+        // 其它类型语句
+        else {
+            SVFUtil::outs() << "Found other type of variable: " << valueStr << "\n";
+            return valueStr;
+        }
+    }
+        
+    return valueStr;              
+}
+
 
 // 辅助函数：将路径约束条件写入文件
 // 将约束条件 写入文件
@@ -83,46 +155,62 @@ void writeConstraintsToFile(const std::string& filename, const std::vector<std::
     SVFUtil::outs() << "Constraints written to " << filename << "\n";
 }
 
-// 辅助函数：将 赋值语句 转为字符串
-std::string getAssignStr(SVFG* svfg, const AssignStmt* assign) {
-    SVFVar* lhs = assign->getRHSVar();
-    auto llvmVal1 = LLVMModuleSet::getLLVMModuleSet()->getLLVMValue(lhs);
-    SVFVar* rhs = assign->getLHSVar();
-    auto llvmVal2 = LLVMModuleSet::getLLVMModuleSet()->getLLVMValue(rhs);
-    std::string lhsStr, rhsStr;
-    if (rhs->getInEdges().empty()) {
-        lhsStr = getValStr(llvmVal1);
-    }
-    else {
-        lhsStr = getSVFVarAsStr(svfg, rhs);
-    }
-    std::string lhsStr = getValStr(llvmVal1);
-    std::string rhsStr = getValStr(llvmVal2);
-    return lhsStr + " 等于 " + rhsStr + "\n";
-}
-
 
 // 辅助函数：将 ICmp 指令转换为字符串约束条件
-std::string getLLVMValueStr(const ICmpInst* icmp, int condValue) {
-    Value* lhs = icmp->getOperand(0);
-    Value* rhs = icmp->getOperand(1);
-    std::string lhsStr = getValStr(lhs);
-    std::string rhsStr = getValStr(rhs);
+std::string getLLVMValueStr(SVFG* svfg, const CmpStmt* icmp, int condValue) {
+    // 选择谓词
+    u32_t predicate = icmp->getPredicate();
+    SVFUtil::outs() << "Processing ICmp : " << icmp->toString()<< "\n";
+    // 都只有两个操作数
+    const SVFVar* lhs = icmp->getOpVar(0);
+    const SVFVar* rhs = icmp->getOpVar(1);
+    SVFUtil::outs() << "左操作数：" << lhs->toString() << "\n右操作数: "<< rhs->toString()<< "\n" ;
     std::string predicateStr;
-    switch (icmp->getPredicate()) {
-        case ICmpInst::ICMP_EQ: predicateStr = "=="; break;
-        case ICmpInst::ICMP_NE: predicateStr = "!="; break;
-        case ICmpInst::ICMP_UGT: predicateStr = ">"; break;
-        case ICmpInst::ICMP_UGE: predicateStr = ">="; break;
-        case ICmpInst::ICMP_ULT: predicateStr = "<"; break;
-        case ICmpInst::ICMP_ULE: predicateStr = "<="; break;
-        case ICmpInst::ICMP_SGT: predicateStr = ">"; break;
-        case ICmpInst::ICMP_SGE: predicateStr = ">="; break;
-        case ICmpInst::ICMP_SLT: predicateStr = "<"; break;
-        case ICmpInst::ICMP_SLE: predicateStr = "<="; break;
-        default: predicateStr = "unknown"; break;
+    switch (predicate) {
+        // --- 整数比较 (Integer) ---
+        case CmpInst::ICMP_EQ:  predicateStr = "=="; break;
+        case CmpInst::ICMP_NE:  predicateStr = "!="; break;
+        
+        // 有符号 (Signed) - C语言中最常见的
+        case CmpInst::ICMP_SGT: predicateStr = ">"; break;
+        case CmpInst::ICMP_SGE: predicateStr = ">="; break;
+        case CmpInst::ICMP_SLT: predicateStr = "<"; break;
+        case CmpInst::ICMP_SLE: predicateStr = "<="; break;
+
+        // 无符号 (Unsigned) - 对应 unsigned int
+        // 为了方便 Z3 Python 脚本解析，我们暂时也映射为普通符号
+        // 如果你需要精确区分，可以返回 ">_u" 并在 Python 里特殊处理
+        case CmpInst::ICMP_UGT: predicateStr = ">"; break;
+        case CmpInst::ICMP_UGE: predicateStr = ">="; break;
+        case CmpInst::ICMP_ULT: predicateStr = "<"; break;
+        case CmpInst::ICMP_ULE: predicateStr = "<="; break;
+
+        // --- 浮点比较 (Float) ---
+        case CmpInst::FCMP_OEQ: predicateStr = "=="; break;
+        case CmpInst::FCMP_OGT: predicateStr = ">"; break;
+        case CmpInst::FCMP_OGE: predicateStr = ">="; break;
+        case CmpInst::FCMP_OLT: predicateStr = "<"; break;
+        case CmpInst::FCMP_OLE: predicateStr = "<="; break;
+        case CmpInst::FCMP_ONE: predicateStr = "!="; break;
+        
+        // 处理 Unordered (包含 NaN 的情况)，暂时映射为普通符号以防崩溃
+        case CmpInst::FCMP_UEQ: predicateStr = "=="; break;
+        case CmpInst::FCMP_UGT: predicateStr = ">"; break;
+        case CmpInst::FCMP_UGE: predicateStr = ">="; break;
+        case CmpInst::FCMP_ULT: predicateStr = "<"; break;
+        case CmpInst::FCMP_ULE: predicateStr = "<="; break;
+        case CmpInst::FCMP_UNE: predicateStr = "!="; break;
+
+        case CmpInst::FCMP_FALSE: predicateStr = "False"; break;
+        case CmpInst::FCMP_TRUE:  predicateStr = "True"; break;
+
+        default: predicateStr = "unknown_op"; break;
     }
+    SVFUtil::outs() << "操作符号: " << predicateStr << "\n";
     // 构造约束条件字符串
+    // 输出 左右两端操作符的字符串表示
+    std::string lhsStr = getSVFVarAsStr(svfg, lhs);
+    std::string rhsStr = getSVFVarAsStr(svfg, rhs);
     std::string constraint = lhsStr + " " + predicateStr + " " + rhsStr;
     if (condValue == 0) {
         constraint = "!(" + constraint + ")\n";
@@ -172,7 +260,7 @@ std::vector<std::vector<NodeID>> findAllPaths(ICFG* icfg, NodeID* startNodeID, N
 // 辅助函数：利用 SVF 写出值依赖
 
 // 辅助函数：读取一个路径集合 将他们转换为约束条件并写出
-void writePathsConstraints(ICFG* icfg, const std::vector<std::vector<NodeID>>& allPaths, const std::string& filename, const std::set<NodeID>& targetFreeNodes) {
+void writePathsConstraints(ICFG* icfg, SVFG* svfg, const std::vector<std::vector<NodeID>>& allPaths, const std::string& filename, const std::set<NodeID>& targetFreeNodes) {
     std::vector<std::string> constraints;
     std::vector<std::string> onePathConstraints;
     int pathIndex = 0;
@@ -218,19 +306,28 @@ void writePathsConstraints(ICFG* icfg, const std::vector<std::vector<NodeID>>& a
                         s32_t condValue = succPair.second;
                         if (i + 1 < path.size() && succNode->getId() == path[i + 1]) {
                             const SVFVar* conditionVar = branch->getCondition();
-                            auto llvmVal = LLVMModuleSet::getLLVMModuleSet()->getLLVMValue(conditionVar);
-                            if (const ICmpInst* icmp = dyn_cast<ICmpInst>(llvmVal)) {
-                                std::string constraintStr = getLLVMValueStr(icmp, condValue);
-                                onePathConstraints.push_back("    " + constraintStr);
+                            // 这里的conditionVar 是一个结果 我们需要知道 计算它的语句
+                            CmpStmt* cmpStmt = nullptr;
+                            for (auto it = conditionVar->InEdgeBegin(); it != conditionVar->InEdgeEnd(); ++it) {
+                                SVFStmt* edge = *it;
+                                if (const CmpStmt* cmp = dyn_cast<CmpStmt>(edge)) {
+                                    cmpStmt = const_cast<CmpStmt*>(cmp);
+                                    break;;
+                                }
                             }
+                            if (cmpStmt) {
+                                std::string constraintStr = getLLVMValueStr(svfg, cmpStmt, condValue);
+                                onePathConstraints.push_back(constraintStr);
+                                SVFUtil::outs() << "Added constraint: " << constraintStr << "\n";
+                            }else {
+                                SVFUtil::outs() << "No CmpStmt found for condition variable: " << conditionVar->toString() << "\n";
+                            }
+                            
+                            
                         }
                     }
                 }
-                // 判断是否是赋值语句
-                if (const AssignStmt* assign = dyn_cast<AssignStmt>(stmt)) {
-                    std::string assignStr = getAssignStr(assign);
-                    onePathConstraints.push_back("    " + assignStr);
-                }
+                
             }
         }
         if (!ifFreed) {
@@ -243,7 +340,7 @@ void writePathsConstraints(ICFG* icfg, const std::vector<std::vector<NodeID>>& a
 
 
 // 找到泄漏路径 输出路径集合 
-void findPathsLeak(ICFG* icfg, const std::set<NodeID>& targetMallocNodes, const std::set<NodeID>& targetFreeNodes) {
+void findPathsLeak(ICFG* icfg, SVFG* svfg, const std::set<NodeID>& targetMallocNodes, const std::set<NodeID>& targetFreeNodes) {
     SVFUtil::outs() << "开始检索路径\n";
     
     // 遍历每个 malloc 节点作为起点
@@ -291,7 +388,7 @@ void findPathsLeak(ICFG* icfg, const std::set<NodeID>& targetMallocNodes, const 
         // 6. 得到对应路径约束条件 
         SVFUtil::outs() << "Path constraints for paths from Node " << id << " to Exit Node " << exitNode->getId() << ":\n";
         // 遍历所有路径
-        writePathsConstraints(icfg, allPaths, "../output/constraints.txt", targetFreeNodes);
+        writePathsConstraints(icfg, svfg, allPaths, "../output/constraints.txt", targetFreeNodes);
     }
     return;
 }
@@ -343,7 +440,7 @@ int main(int argc, char** argv) {
         SVFG* svfg = svfgBuilder.buildFullSVFG(ander);
         
         // print VFG 图
-        //printVFG(svfg);
+        printVFG(svfg);
         // print ICFG 图
         printICFG(svfir);
         ICFG* icfg = svfir->getICFG();
@@ -383,7 +480,7 @@ int main(int argc, char** argv) {
         SVFUtil::outs() << "Total malloc call sites found: " << mallocCount << "\n";
         // 查找路径
         SVFUtil::outs() << "Step 6: Finding paths from malloc call sites to function exits...\n";
-        findPathsLeak(icfg, targetMallocNodes, targetFreeNodes);
+        findPathsLeak(icfg, svfg, targetMallocNodes, targetFreeNodes);
     }
 
     // 6. 清理内存

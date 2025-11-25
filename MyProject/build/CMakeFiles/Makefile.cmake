@@ -46,6 +46,7 @@ set(CMAKE_MAKEFILE_DEPENDS
   "/usr/share/cmake-4.2/Modules/CMakeTestCCompiler.cmake"
   "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake"
   "/usr/share/cmake-4.2/Modules/CMakeTestCompilerCommon.cmake"
+  "/usr/share/cmake-4.2/Modules/CMakeUnixFindMake.cmake"
   "/usr/share/cmake-4.2/Modules/CheckCSourceCompiles.cmake"
   "/usr/share/cmake-4.2/Modules/Compiler/ADSP-DetermineCompiler.cmake"
   "/usr/share/cmake-4.2/Modules/Compiler/ARMCC-DetermineCompiler.cmake"

@@ -1,9 +1,7 @@
 #include <stdlib.h>
 
 void math_pure_path_test() {
-    // volatile 阻止编译器在编译期直接算出结果
-    // 确保生成的 IR 保留完整的 icmp 指令和分支
-    volatile int start = 100;
+    int start = 100;
     
     // 初始变量
     int a = start;      // 100
