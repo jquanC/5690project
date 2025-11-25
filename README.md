@@ -56,7 +56,7 @@ chmod +x build.sh
     你可以在 `./MyProject/tests` 目录里发现所有的 `.c` 源码及编译好的 `.ll` 测试文件。
 
 4.  **输出结果位置**：
-    工具运行生成的路径约束文件（如 `path_constraints_x.txt`），你可以在 `./MyProject/output` 目录（或你运行命令的当前目录）中发现输出。
+    工具运行生成的路径约束文件（如 `constraints.txt`），你可以在 `./MyProject/output` 目录（或你运行命令的当前目录）中发现输出。
 
 -----
 
