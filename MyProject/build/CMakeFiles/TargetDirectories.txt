@@ -1,0 +1,7 @@
+/home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/intrinsics_gen.dir
+/home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/omp_gen.dir
+/home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/acc_gen.dir
+/home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/RISCVTargetParserTableGen.dir
+/home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/svf-tool.dir
+/home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/edit_cache.dir
+/home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/rebuild_cache.dir
