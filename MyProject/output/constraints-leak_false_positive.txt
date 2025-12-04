@@ -1,0 +1,16 @@
+Path 0: 
+
+(( flag = ( %flag ) ) > 10)
+
+(( flag = ( %flag ) ) < 5)
+
+Path 1: 
+
+(( flag = ( %flag ) ) > 10)
+
+!(( flag = ( %flag ) ) < 5)
+
+Path 2: 
+
+!(( flag = ( %flag ) ) > 10)
+

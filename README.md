@@ -58,6 +58,9 @@ chmod +x build.sh
 4.  **输出结果位置**：
     工具运行生成的路径约束文件（如 `constraints.txt`），你可以在 `./MyProject/output` 目录（或你运行命令的当前目录）中发现输出。
 
+5. **生成Z3脚本并求解**
+    自动求解程序位于`./MyProject/output/solve_constraints.py`. 每个路径生成的z3求解脚本位于`./MyProject/output/z3-res`中。
+
 -----
 
 ## 3\. 目录结构概览
@@ -66,7 +69,7 @@ chmod +x build.sh
 MyProject/
 ├── build/              # [输出] 存放编译好的 svf-tool 可执行文件
 ├── tests/              # [输入] 存放 .c 源代码和编译后的 .ll 测试文件
-├── output/             # [输出] 存放分析生成的约束文件 (根据运行路径而定)
+├── output/             # [输出] 存放分析生成的约束文件 (根据运行路径而定)及Z3求解程序
 ├── src/                # [源码] C++ 分析工具源代码
 ├── compile_test.sh     # [脚本] 编译测试集脚本
 ├── build.sh            # [脚本] 项目构建脚本

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/lacie/project/5690Project/project/MyProject
+CMAKE_SOURCE_DIR = /home/jquan/.local/src/5690project/MyProject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/lacie/project/5690Project/project/MyProject/build
+CMAKE_BINARY_DIR = /home/jquan/.local/src/5690project/MyProject/build
 
 # Utility rule file for omp_gen.
 
@@ -81,6 +81,6 @@ CMakeFiles/omp_gen.dir/clean:
 .PHONY : CMakeFiles/omp_gen.dir/clean
 
 CMakeFiles/omp_gen.dir/depend:
-	cd /home/lacie/project/5690Project/project/MyProject/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/lacie/project/5690Project/project/MyProject /home/lacie/project/5690Project/project/MyProject /home/lacie/project/5690Project/project/MyProject/build /home/lacie/project/5690Project/project/MyProject/build /home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/omp_gen.dir/DependInfo.cmake "--color=$(COLOR)" omp_gen
+	cd /home/jquan/.local/src/5690project/MyProject/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/jquan/.local/src/5690project/MyProject /home/jquan/.local/src/5690project/MyProject /home/jquan/.local/src/5690project/MyProject/build /home/jquan/.local/src/5690project/MyProject/build /home/jquan/.local/src/5690project/MyProject/build/CMakeFiles/omp_gen.dir/DependInfo.cmake "--color=$(COLOR)" omp_gen
 .PHONY : CMakeFiles/omp_gen.dir/depend
 

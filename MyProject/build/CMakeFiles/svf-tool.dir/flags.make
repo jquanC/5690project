@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/home/lacie/project/5690Project/project/SVF/llvm-16.0.0.obj/include -I/home/lacie/project/5690Project/project/SVF/svf/include -I/home/lacie/project/5690Project/project/SVF/svf-llvm/include -I/home/lacie/project/5690Project/project/SVF/Release-build/include -I/home/lacie/project/5690Project/project/SVF/z3.obj/include
+CXX_INCLUDES = -I/home/jquan/.local/src/5690project/SVF/llvm-16.0.0.obj/include -I/home/jquan/.local/src/5690project/SVF/svf/include -I/home/jquan/.local/src/5690project/SVF/svf-llvm/include -I/home/jquan/.local/src/5690project/SVF/Release-build/include -I/home/jquan/.local/src/5690project/SVF/z3.obj/include
 
 CXX_FLAGS =  -fno-rtti -std=gnu++17   -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS
 

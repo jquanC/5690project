@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/lacie/project/5690Project/project/MyProject
+CMAKE_SOURCE_DIR = /home/jquan/.local/src/5690project/MyProject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/lacie/project/5690Project/project/MyProject/build
+CMAKE_BINARY_DIR = /home/jquan/.local/src/5690project/MyProject/build
 
 # Utility rule file for RISCVTargetParserTableGen.
 
@@ -81,6 +81,6 @@ CMakeFiles/RISCVTargetParserTableGen.dir/clean:
 .PHONY : CMakeFiles/RISCVTargetParserTableGen.dir/clean
 
 CMakeFiles/RISCVTargetParserTableGen.dir/depend:
-	cd /home/lacie/project/5690Project/project/MyProject/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/lacie/project/5690Project/project/MyProject /home/lacie/project/5690Project/project/MyProject /home/lacie/project/5690Project/project/MyProject/build /home/lacie/project/5690Project/project/MyProject/build /home/lacie/project/5690Project/project/MyProject/build/CMakeFiles/RISCVTargetParserTableGen.dir/DependInfo.cmake "--color=$(COLOR)" RISCVTargetParserTableGen
+	cd /home/jquan/.local/src/5690project/MyProject/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/jquan/.local/src/5690project/MyProject /home/jquan/.local/src/5690project/MyProject /home/jquan/.local/src/5690project/MyProject/build /home/jquan/.local/src/5690project/MyProject/build /home/jquan/.local/src/5690project/MyProject/build/CMakeFiles/RISCVTargetParserTableGen.dir/DependInfo.cmake "--color=$(COLOR)" RISCVTargetParserTableGen
 .PHONY : CMakeFiles/RISCVTargetParserTableGen.dir/depend
 

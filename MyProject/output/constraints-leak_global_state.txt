@@ -1,0 +1,12 @@
+Path 0: 
+
+(( status_flag = ( %status_flag ) ) == 1)
+
+(( status_flag = ( %status_flag ) ) == 1)
+
+Path 1: 
+
+(( status_flag = ( %status_flag ) ) == 1)
+
+!(( status_flag = ( %status_flag ) ) == 1)
+

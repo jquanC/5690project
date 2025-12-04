@@ -1,0 +1,19 @@
+Path 0: 
+
+(( flag_a = ( %flag_a ) ) != 0)
+
+!(( flag_a = ( %flag_a ) ) != 0)
+
+!(( flag_b = ( %flag_b ) ) != 0)
+
+
+Path 1: 
+
+!(( flag_a = ( %flag_a ) ) != 0)
+
+(( flag_b = ( %flag_b ) ) != 0)
+
+!(( flag_a = ( %flag_a ) ) != 0)
+
+!(( flag_b = ( %flag_b ) ) != 0)
+
